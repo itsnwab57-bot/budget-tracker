@@ -474,36 +474,45 @@ function update() {
   `).join('');
 }
 
-donutChart = new Chart(document.getElementById('donutChart'), {
-  type: 'doughnut',
-  data: {
-    labels: categories.map(c => c.name),
-    datasets: [{
-      data: categories.map(c => c.amount),
-      backgroundColor: categories.map((_, i) => PALETTE[i % PALETTE.length]),
-      borderWidth: 3,
-      borderColor: '#ffffff',
-      hoverOffset: 8,
-    }]
-  },
-  options: {
-    responsive: true,
-    maintainAspectRatio: false,
-    cutout: '65%',
-    plugins: {
-      legend: { display: false },
-      tooltip: {
-        callbacks: {
-          label: ctx => {
-            const t = ctx.dataset.data.reduce((a, b) => a + b, 0);
-            const pct = t > 0 ? Math.round((ctx.parsed / t) * 100) : 0;
-            return ` £${Math.round(ctx.parsed).toLocaleString('en-GB')} · ${pct}%`;
+if (typeof Chart !== 'undefined') {
+  try {
+    donutChart = new Chart(document.getElementById('donutChart'), {
+      type: 'doughnut',
+      data: {
+        labels: categories.map(c => c.name),
+        datasets: [{
+          data: categories.map(c => c.amount),
+          backgroundColor: categories.map((_, i) => PALETTE[i % PALETTE.length]),
+          borderWidth: 3,
+          borderColor: '#ffffff',
+          hoverOffset: 8,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const t = ctx.dataset.data.reduce((a, b) => a + b, 0);
+                const pct = t > 0 ? Math.round((ctx.parsed / t) * 100) : 0;
+                return ` £${Math.round(ctx.parsed).toLocaleString('en-GB')} · ${pct}%`;
+              }
+            }
           }
         }
       }
-    }
+    });
+  } catch (e) {
+    console.error('Chart init failed:', e);
   }
-});
+} else {
+  const donutWrap = document.querySelector('.donut-wrap');
+  if (donutWrap) donutWrap.innerHTML = '<p style="font-size:11px;color:var(--ink3);padding-top:80px;text-align:center;">Chart library unavailable — distribution chart disabled.</p>';
+}
 
 buildInputs();
 update();
